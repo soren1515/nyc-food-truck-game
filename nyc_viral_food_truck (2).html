@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NYC Viral Food Truck</title>
+<style>
+  :root {
+    --bg: #fff9f2;
+    --card: #ffffff;
+    --ink: #241e2e;
+    --muted: #6b627a;
+    --accent: #ff4d79;
+    --accent-dark: #d93660;
+    --mint: #16a34a;
+    --mint-bg: #dcfce7;
+    --gold: #f59e0b;
+    --gold-bg: #fef3c7;
+    --lav: #ede9fe;
+    --border: #e6dff0;
+    --shadow: 0 8px 24px rgba(36, 30, 46, 0.08);
+    --radius: 20px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 14px 14px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(36,30,46,0.04);
+    gap: 8px;
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+  }
+
+  .badge {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--lav);
+    color: #4c1d95;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  .badge.hype {
+    background: var(--gold-bg);
+    color: #b45309;
+  }
+
+  .profit-pill {
+    font-size: 15px;
+    font-weight: 900;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--mint-bg);
+    color: var(--mint);
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .profit-pill.negative {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .profit-pill.bump {
+    transform: scale(1.14);
+  }
+
+  /* Cards & Layout */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-size: 26px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    letter-spacing: -0.5px;
+  }
+
+  h2 {
+    font-size: 20px;
+    line-height: 1.2;
+    margin: 0 0 10px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin: 14px 0 8px;
+    display: block;
+  }
+
+  /* Buttons (min 48px-52px height for comfortable phone tapping) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 12px 20px;
+    border-radius: 16px;
+    border: none;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    width: 100%;
+    text-align: center;
+    font-family: inherit;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--accent-dark);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #ff3869;
+  }
+
+  .btn-mint {
+    background: var(--mint);
+    color: #fff;
+    box-shadow: 0 5px 0 #15803d;
+  }
+
+  .btn-secondary {
+    background: var(--lav);
+    color: #4c1d95;
+    min-height: 50px;
+    font-size: 14px;
+    padding: 8px 14px;
+    width: auto;
+  }
+
+  .btn-ghost {
+    background: #faf8fc;
+    color: var(--ink);
+    border: 2px solid var(--border);
+    min-height: 44px;
+    font-size: 13px;
+    padding: 6px 12px;
+    width: auto;
+  }
+
+  /* Truck Preview Stage */
+  .truck-stage {
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 72%, #cbd5e1 72%, #94a3b8 100%);
+    border-radius: 18px;
+    padding: 14px 10px 10px;
+    border: 2px solid var(--border);
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    min-height: 196px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transition: background 0.4s ease;
+  }
+
+  .truck-stage.rainy {
+    background: linear-gradient(180deg, #64748b 0%, #94a3b8 72%, #475569 72%, #334155 100%);
+  }
+
+  .truck-stage.sunset {
+    background: linear-gradient(180deg, #fed7aa 0%, #fbcfe8 72%, #cbd5e1 72%, #94a3b8 100%);
+  }
+
+  .skyline-bg {
+    position: absolute;
+    bottom: 28%;
+    left: 0;
+    right: 0;
+    height: 76px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 1;
+    padding: 0 10px;
+  }
+
+  .bldg {
+    background: #334155;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .truck-stage svg.truck-svg {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    position: relative;
+    z-index: 4;
+  }
+
+  @keyframes truckBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .truck-idle {
+    animation: truckBounce 2.2s ease-in-out infinite;
+  }
+
+  /* Swatch & Option Grids */
+  .swatch-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    min-height: 50px;
+    border-radius: 14px;
+    border: 3px solid var(--border);
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  .swatch-btn.active {
+    border-color: var(--ink);
+    transform: scale(1.06);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+
+  .swatch-btn.active::after {
+    content: "✓";
+    color: #fff;
+    font-weight: 900;
+    font-size: 18px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+  }
+
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .pill-grid.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .choice-chip {
+    min-height: 50px;
+    padding: 10px 10px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #faf8fc;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+    transition: all 0.14s ease;
+    font-family: inherit;
+  }
+
+  .choice-chip .sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .choice-chip.active {
+    border-color: var(--accent);
+    background: #fff0f4;
+    color: var(--accent-dark);
+    box-shadow: 0 3px 0 var(--accent);
+  }
+
+  .choice-chip.active .sub {
+    color: var(--accent-dark);
+  }
+
+  /* Name Input Row */
+  .name-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .name-input {
+    flex: 1;
+    min-height: 50px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    padding: 0 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    background: #faf8fc;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .name-input:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  /* Neighborhood Spot Cards */
+  .spot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .spot-card {
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    background: #faf8fc;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 62px;
+  }
+
+  .spot-card.active {
+    border-color: var(--accent);
+    background: #fff0f4;
+    box-shadow: 0 3px 0 var(--accent);
+  }
+
+  .spot-title {
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .spot-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .spot-fee {
+    font-weight: 900;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* Forecast Banner */
+  .forecast-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold-bg);
+    border: 2px solid #fde68a;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #92400e;
+  }
+
+  .forecast-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  /* Stepper Controls */
+  .control-box {
+    background: #faf8fc;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .control-title {
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .control-val {
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--accent-dark);
+  }
+
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-btn {
+    min-width: 52px;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .step-btn:active {
+    background: var(--lav);
+    transform: scale(0.95);
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 36px;
+    cursor: pointer;
+  }
+
+  .reaction-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+
+  /* Cost Breakdown Box */
+  .cost-breakdown {
+    background: var(--lav);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    color: #4c1d95;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .cost-breakdown.warn {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .cost-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+
+  .cost-line.total {
+    border-top: 1.5px solid rgba(76, 29, 149, 0.2);
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  /* Simulation Stage Effects */
+  .sim-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    gap: 6px;
+  }
+
+  .sim-pill {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(4px);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 999px;
+    transition: width 0.2s linear;
+  }
+
+  .hype-meter-wrap {
+    margin-bottom: 10px;
+  }
+
+  .hype-bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--gold-bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .hype-bar-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #f59e0b, #ff4d79);
+    transition: width 0.3s ease;
+  }
+
+  .float-popup {
+    position: absolute;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--mint);
+    text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff;
+    pointer-events: none;
+    z-index: 20;
+    animation: floatUp 1.05s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.9); }
+    100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+  }
+
+  .pedestrian {
+    position: absolute;
+    bottom: 12px;
+    font-size: 26px;
+    z-index: 6;
+    pointer-events: none;
+    animation: walkAcross 2.2s linear forwards;
+  }
+
+  @keyframes walkAcross {
+    0% { left: -30px; }
+    45% { left: 44%; transform: translateY(-4px); }
+    55% { left: 48%; transform: translateY(0); }
+    100% { left: 105%; }
+  }
+
+  .ticker-box {
+    background: #faf8fc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-height: 98px;
+    max-height: 135px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ticker-item {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    animation: popIn 0.2s ease;
+  }
+
+  .ticker-item.viral {
+    border-left-color: var(--gold);
+    background: #fffbeb;
+  }
+
+  .ticker-item.bad {
+    border-left-color: #ef4444;
+    background: #fef2f2;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Receipt Card */
+  .receipt {
+    background: #fffdf9;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 5px 0;
+    font-weight: 600;
+  }
+
+  .receipt-row.total {
+    border-top: 2px dashed #cbd5e1;
+    margin-top: 6px;
+    padding-top: 10px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .pos { color: var(--mint); }
+  .neg { color: #dc2626; }
+
+  /* Mentor & Business Lesson Callouts */
+  .mentor-box {
+    background: #f5f3ff;
+    border: 2px solid #ddd6fe;
+    border-left: 5px solid #7c3aed;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    font-size: 13px;
+    color: #3b0764;
+  }
+
+  .mentor-box strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6d28d9;
+    margin-bottom: 3px;
+  }
+
+  .lesson-card {
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    border-left: 6px solid #f59e0b;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 12px 0;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
+  }
+
+  .lesson-card.profit {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    border-left-color: #16a34a;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12);
+  }
+
+  .lesson-card.loss {
+    background: #fef2f2;
+    border-color: #f87171;
+    border-left-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    margin-bottom: 6px;
+  }
+
+  .lesson-card.profit .lesson-tag {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .lesson-card.loss .lesson-tag {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .lesson-title {
+    font-weight: 900;
+    font-size: 16px;
+    line-height: 1.25;
+    margin-bottom: 5px;
+    color: var(--ink);
+  }
+
+  .lesson-body {
+    font-size: 13.5px;
+    color: #374151;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  /* Mid-Shift Dilemma Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 30, 46, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-card {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 20px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    animation: popIn 0.22s ease;
+  }
+
+  .dilemma-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .dilemma-btn {
+    min-height: 56px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: #faf8fc;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+
+  .dilemma-btn:hover, .dilemma-btn:active {
+    border-color: var(--accent);
+    background: #fff0f4;
+  }
+
+  .dilemma-btn-title {
+    font-weight: 900;
+    font-size: 14px;
+    display: block;
+  }
+
+  .dilemma-btn-sub {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .float-popup.walkaway {
+    color: #dc2626;
+    font-size: 13px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--gold-bg);
+    color: #92400e;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="badge" id="dayBadge">GARAGE</div>
+    <div class="badge hype" id="hypeBadge">🔥 100 Hype</div>
+    <div class="profit-pill" id="cashPill">$1,200</div>
+  </header>
+
+  <!-- Live Truck Stage -->
+  <div class="truck-stage" id="truckStage">
+    <div class="skyline-bg" aria-hidden="true">
+      <div class="bldg" style="width:28px;height:68px;"></div>
+      <div class="bldg" style="width:36px;height:52px;"></div>
+      <div class="bldg" style="width:24px;height:74px;"></div>
+      <div class="bldg" style="width:42px;height:44px;"></div>
+      <div class="bldg" style="width:30px;height:62px;"></div>
+      <div class="bldg" style="width:34px;height:50px;"></div>
+    </div>
+
+    <div class="sim-hud hidden" id="simHud">
+      <div class="sim-pill" id="simClock">11:00 AM</div>
+      <div class="sim-pill" id="simSold">Sold: 0 / 0</div>
+    </div>
+
+    <svg class="truck-svg truck-idle" id="truckSvg" viewBox="0 0 420 222" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="pat-stripes" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="8" height="16" fill="rgba(255,255,255,0.24)"/>
+        </pattern>
+        <pattern id="pat-checker" width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="10" height="10" fill="rgba(255,255,255,0.26)"/>
+          <rect x="10" y="10" width="10" height="10" fill="rgba(255,255,255,0.26)"/>
+        </pattern>
+      </defs>
+
+      <!-- Ground Shadow -->
+      <ellipse cx="210" cy="200" rx="168" ry="10" fill="rgba(15, 23, 42, 0.22)" />
+
+      <!-- Giant Roof Topper Group -->
+      <g id="roofTopper" transform="translate(150, 4)"></g>
+
+      <!-- Main Truck Body -->
+      <rect id="truckBodyBase" x="52" y="54" width="246" height="126" rx="22" fill="#ff4d79" stroke="#241e2e" stroke-width="4"/>
+      <rect id="truckBodyWrap" x="52" y="54" width="246" height="126" rx="22" fill="none"/>
+      <path id="truckFlames" class="hidden" d="M56 176 L56 135 Q76 148 92 126 Q104 146 124 130 Q138 152 162 138 Q174 160 198 150 L294 176 Z" fill="#facc15" opacity="0.9"/>
+
+      <!-- Cab Front -->
+      <path d="M286 76 L342 76 Q362 76 368 96 L378 134 Q382 146 382 162 L382 172 Q382 180 372 180 L286 180 Z" fill="#ffffff" stroke="#241e2e" stroke-width="4"/>
+      <rect id="cabAccent" x="288" y="138" width="92" height="22" rx="4" fill="#ff4d79"/>
+      <path d="M298 86 L338 86 Q350 86 355 98 L362 124 L298 124 Z" fill="#bae6fd" stroke="#241e2e" stroke-width="3.5"/>
+      <line x1="312" y1="92" x2="304" y2="116" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+      <!-- Headlight & Bumper -->
+      <rect x="372" y="146" width="12" height="14" rx="4" fill="#fef08a" stroke="#241e2e" stroke-width="3"/>
+      <rect x="44" y="172" width="344" height="12" rx="6" fill="#cbd5e1" stroke="#241e2e" stroke-width="3.5"/>
+
+      <!-- Serving Window -->
+      <rect x="92" y="88" width="164" height="62" rx="10" fill="#1e293b" stroke="#241e2e" stroke-width="4"/>
+      <rect x="96" y="134" width="156" height="12" fill="#f8fafc"/>
+      <text x="174" y="128" font-size="30" text-anchor="middle">👩🏽‍🍳</text>
+      <rect x="84" y="148" width="180" height="10" rx="5" fill="#e2e8f0" stroke="#241e2e" stroke-width="3.5"/>
+
+      <!-- Striped Awning -->
+      <g id="awningGroup">
+        <path d="M84 86 L264 86 L272 104 Q256 112 242 104 Q226 112 212 104 Q196 112 182 104 Q166 112 152 104 Q136 112 122 104 Q106 112 92 104 Q80 112 76 104 Z" fill="#ffffff" stroke="#241e2e" stroke-width="3.5"/>
+        <path d="M104 86 L124 86 L122 104 Q112 110 102 104 Z" fill="#ff4d79" class="awning-stripe"/>
+        <path d="M144 86 L164 86 L162 104 Q152 110 142 104 Z" fill="#ff4d79" class="awning-stripe"/>
+        <path d="M184 86 L204 86 L202 104 Q192 110 182 104 Z" fill="#ff4d79" class="awning-stripe"/>
+        <path d="M224 86 L244 86 L242 104 Q232 110 222 104 Z" fill="#ff4d79" class="awning-stripe"/>
+      </g>
+
+      <!-- Live Awning Name Banner -->
+      <rect x="74" y="60" width="200" height="24" rx="8" fill="#241e2e"/>
+      <text id="truckNameSvg" x="174" y="76" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle" letter-spacing="0.5">BIRRIA BROS NYC</text>
+
+      <!-- Wheels -->
+      <g transform="translate(115, 184)">
+        <circle r="22" fill="#1e293b" stroke="#241e2e" stroke-width="4"/>
+        <circle r="11" fill="#e2e8f0" stroke="#241e2e" stroke-width="3"/>
+        <circle r="4" fill="#64748b"/>
+      </g>
+      <g transform="translate(328, 184)">
+        <circle r="22" fill="#1e293b" stroke="#241e2e" stroke-width="4"/>
+        <circle r="11" fill="#e2e8f0" stroke="#241e2e" stroke-width="3"/>
+        <circle r="4" fill="#64748b"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- SCREEN 1: TRUCK CUSTOMIZER & BRAND BUILDER -->
+  <section class="card" id="screenCustomize">
+    <h1>NYC Viral Food Truck</h1>
+    <p>Design an iconic street truck, pick your signature dish, and conquer New York in 7 days.</p>
+
+    <span class="section-label">1. Truck Brand Name</span>
+    <div class="name-row">
+      <input type="text" class="name-input" id="truckNameInput" maxlength="20" value="BIRRIA BROS NYC" placeholder="Name your truck..." />
+      <button type="button" class="btn btn-secondary" id="randomNameBtn">🎲 Randomize</button>
+    </div>
+
+    <span class="section-label">2. Body Paint</span>
+    <div class="swatch-row" id="colorSwatches"></div>
+
+    <span class="section-label">3. Wrap Decal</span>
+    <div class="pill-grid" id="wrapChoices"></div>
+
+    <span class="section-label">4. Giant Roof Topper</span>
+    <div class="pill-grid three" id="topperChoices"></div>
+
+    <span class="section-label">5. Signature NYC Menu Item</span>
+    <div class="pill-grid" id="dishChoices"></div>
+
+    <div style="margin-top:16px;">
+      <button type="button" class="btn btn-primary" id="startStreetsBtn">Hit the NYC Streets →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DAILY PREP & STRATEGY -->
+  <section class="card hidden" id="screenPrep">
+    <div class="row-between" style="margin-bottom:8px;">
+      <h2 id="prepTitle" style="margin:0;">Day 1 Strategy</h2>
+      <button type="button" class="btn btn-ghost" id="backGarageBtn">🎨 Garage</button>
+    </div>
+
+    <div class="forecast-banner" id="forecastBanner">
+      <span class="forecast-icon" id="forecastIcon">☀️</span>
+      <div id="forecastText">Sunny & Crisp — Prime NYC sidewalk strolling weather!</div>
+    </div>
+
+    <div class="mentor-box" id="mentorBox">
+      <strong>🧠 Founder Strategy Tip</strong>
+      <span id="mentorHintText">Watch your fixed overhead ($95/day) plus permit fees—calculate how many servings you must sell just to break even!</span>
+    </div>
+
+    <span class="section-label">1. Choose NYC Neighborhood</span>
+    <div class="spot-list" id="spotList"></div>
+
+    <span class="section-label">2. Prep Batch Quantity (<span id="dishCostBadge">$4/serving</span>)</span>
+    <div class="control-box">
+      <div class="control-header">
+        <span class="control-title">Servings to Prep</span>
+        <span class="control-val" id="qtyVal">60 servings</span>
+      </div>
+      <div class="stepper-row">
+        <button type="button" class="step-btn" id="qtyDown">−</button>
+        <input type="range" id="qtySlider" min="20" max="200" step="10" value="60" />
+        <button type="button" class="step-btn" id="qtyUp">+</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="spoilageNote">Ingredient cost: $240 • Unsold servings spoil at night.</div>
+    </div>
+
+    <span class="section-label">3. Set Menu Price (<span id="dishNameBadge">Birria Tacos</span>)</span>
+    <div class="control-box">
+      <div class="control-header">
+        <span class="control-title">Menu Price <span class="reaction-pill" id="priceReactionPill">Sweet Spot</span></span>
+        <span class="control-val" id="priceVal">$13</span>
+      </div>
+      <div class="stepper-row">
+        <button type="button" class="step-btn" id="priceDown">−</button>
+        <input type="range" id="priceSlider" min="5" max="22" step="1" value="13" />
+        <button type="button" class="step-btn" id="priceUp">+</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="marginNote">Profit margin: +$9 per serving sold</div>
+    </div>
+
+    <span class="section-label">4. Viral Marketing Boost (Optional)</span>
+    <div class="pill-grid three" id="promoChoices"></div>
+
+    <div class="cost-breakdown" id="costBreakdown">
+      <div class="cost-line"><span>Fixed Daily Overhead (Commissary/Fuel/Ins.)</span><span id="costOverhead">$95</span></div>
+      <div class="cost-line"><span>Neighborhood Permit</span><span id="costPermit">$60</span></div>
+      <div class="cost-line"><span>Ingredients / COGS (<span id="costQtyLabel">60</span>x)</span><span id="costIngredients">$240</span></div>
+      <div class="cost-line"><span>Viral Marketing</span><span id="costPromo">$0</span></div>
+      <div class="cost-line total"><span>Total Upfront Risk</span><span id="costTotal">$395</span></div>
+      <div class="cost-line" style="margin-top:4px;font-size:12px;opacity:0.9;">
+        <span>Break-Even Sales Target</span>
+        <span id="breakEvenLabel">31 servings</span>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="openWindowBtn">Open Service Window →</button>
+  </section>
+
+  <!-- SCREEN 3: LIVE SHIFT SIMULATION -->
+  <section class="card hidden" id="screenSim">
+    <div class="row-between">
+      <h2 id="simTitle" style="margin:0;">Serving SoHo...</h2>
+      <span class="tag-pill" id="simDishBadge">🌮 Birria Tacos • $13</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="simProgress"></div>
+    </div>
+
+    <div class="hype-meter-wrap">
+      <div class="row-between" style="font-size:12px;font-weight:800;margin-bottom:4px;">
+        <span>🔥 Viral Hype Meter</span>
+        <span id="simHypeText">100 Hype</span>
+      </div>
+      <div class="hype-bar-track">
+        <div class="hype-bar-fill" id="simHypeBar"></div>
+      </div>
+    </div>
+
+    <div class="ticker-box" id="simTicker"></div>
+
+    <div style="margin-top:12px;">
+      <button type="button" class="btn btn-secondary" id="skipSimBtn" style="width:100%;">⏩ Skip to Wrap-Up</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4A: DAILY P&L RECEIPT -->
+  <section class="card hidden" id="screenReceipt">
+    <div class="row-between">
+      <h2 id="receiptTitle" style="margin:0;">Day 1 P&L Receipt</h2>
+      <span class="badge hype" id="receiptHypeGain">+32 Hype</span>
+    </div>
+    <p id="receiptSummaryText" style="margin-top:4px;font-weight:700;color:var(--ink);">Strong opening day on the NYC streets!</p>
+
+    <div class="lesson-card" id="receiptLessonCard">
+      <span class="lesson-tag" id="receiptLessonTag">💡 Business Builder Lesson</span>
+      <div class="lesson-title" id="receiptLessonTitle">Unit Economics & Break-Even</div>
+      <div class="lesson-body" id="receiptLessonBody"></div>
+    </div>
+
+    <div class="receipt" id="receiptBody"></div>
+
+    <button type="button" class="btn btn-mint" id="nextDayBtn">Prep Day 2 →</button>
+  </section>
+
+  <!-- SCREEN 4B: 7-DAY EMPIRE FINALE / BANKRUPTCY -->
+  <section class="card hidden" id="screenFinale">
+    <div style="text-align:center;">
+      <div style="font-size:48px;margin-bottom:4px;" id="finaleIcon">👑</div>
+      <span class="tag-pill" id="finaleRank">NYC STREET FOOD LEGEND</span>
+      <h1 style="margin-top:8px;" id="finaleHeading">7-Day Run Complete!</h1>
+      <p id="finaleSub">You turned your truck into New York's most talked-about street food phenomenon.</p>
+    </div>
+
+    <div class="lesson-card" id="finaleTakeawayCard">
+      <span class="lesson-tag" id="finaleTakeawayTag">🎓 Founder Post-Mortem</span>
+      <div class="lesson-title" id="finaleTakeawayTitle">Key Entrepreneurial Takeaway</div>
+      <div class="lesson-body" id="finaleTakeawayBody"></div>
+    </div>
+
+    <div class="receipt" id="finaleReceipt"></div>
+
+    <button type="button" class="btn btn-primary" id="playAgainBtn">🔄 Play Again</button>
+  </section>
+
+  <!-- MID-SHIFT INTERACTIVE BUSINESS DILEMMA MODAL -->
+  <div class="modal-backdrop hidden" id="dilemmaModal">
+    <div class="modal-card">
+      <span class="tag-pill" id="dilemmaBadge">⚡ MID-SHIFT DILEMMA</span>
+      <h2 style="margin-top:8px;" id="dilemmaTitle">Generator Breakdown!</h2>
+      <p id="dilemmaDesc" style="margin-bottom:0;">Your power inverter is sputtering right before the afternoon rush.</p>
+      <div class="dilemma-choices" id="dilemmaChoices"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // --- CONFIGURATION DATA ---
+  const STARTING_CASH = 1200;
+  const FIXED_OVERHEAD = 95; // Daily commissary kitchen, generator fuel, commercial insurance
+  const MIN_PLAYABLE_CASH = 150; // Minimum required to operate next shift
+
+  const SWATCHES = [
+    { name: 'Hot Pink', hex: '#ff4d79' },
+    { name: 'Taxi Gold', hex: '#f59e0b' },
+    { name: 'Matcha Mint', hex: '#10b981' },
+    { name: 'Electric Violet', hex: '#8b5cf6' },
+    { name: 'Sky Blue', hex: '#0ea5e9' }
+  ];
+
+  const WRAPS = [
+    { id: 'clean', label: '✨ Clean Gloss' },
+    { id: 'stripes', label: '🦓 Retro Stripes' },
+    { id: 'checker', label: '🏁 NYC Taxi Checkerboard' },
+    { id: 'flames', label: '🔥 Hot Flames' }
+  ];
+
+  const TOPPERS = [
+    { id: 'taco', label: '🌮 Giant Taco' },
+    { id: 'boba', label: '🧋 Boba Cup' },
+    { id: 'donut', label: '🍩 Glazed Donut' },
+    { id: 'crown', label: '👑 Crown' },
+    { id: 'flame', label: '🔥 Flame Sign' }
+  ];
+
+  const MENU_ITEMS = [
+    { id: 'birria', emoji: '🌮', name: 'Birria Tacos', cost: 4, suggested: 13, viralAppeal: 1.25, isDrink: false },
+    { id: 'boba', emoji: '🧋', name: 'Brown Sugar Boba', cost: 2, suggested: 8, viralAppeal: 1.30, isDrink: true },
+    { id: 'mochi', emoji: '🍩', name: 'Mochi Donuts', cost: 3, suggested: 10, viralAppeal: 1.28, isDrink: false },
+    { id: 'chopped', emoji: '🥖', name: 'Chopped Cheese', cost: 4, suggested: 12, viralAppeal: 1.15, isDrink: false },
+    { id: 'smash', emoji: '🍔', name: 'Smash Burgers', cost: 4, suggested: 13, viralAppeal: 1.20, isDrink: false }
+  ];
+
+  const RANDOM_NAMES = [
+    'BIRRIA BROS NYC', 'SOHO DRIP CART', 'BODEGA BITES', 'BROOKLYN BOBA CO',
+    'MOCHI MANIA', 'MIDTOWN MELTS', 'CHOPPED & LOADED', 'HYPE BUNS NYC',
+    'TAXI SNACKS', 'DUMBO DELIGHTS', 'VILLAGE SIZZLE', 'FIFTH AVE FRY'
+  ];
+
+  const NEIGHBORHOODS = [
+    {
+      id: 'wsp', name: 'Washington Sq. Park', emoji: '🎓',
+      permit: 60, traffic: 92, priceTolerance: 0.82, sensitivity: 2.1, aestheticBonus: 1.0,
+      vibe: 'Low permit ($60) • Budget students—strict price ceiling, high walk-away risk if overpriced'
+    },
+    {
+      id: 'wburg', name: 'Williamsburg', emoji: '🧢',
+      permit: 110, traffic: 85, priceTolerance: 1.04, sensitivity: 1.75, aestheticBonus: 1.25,
+      vibe: 'Mid permit ($110) • Indie FoodTok crowd—rewards bold wraps/toppers'
+    },
+    {
+      id: 'dumbo', name: 'DUMBO Waterfront', emoji: '🌉',
+      permit: 135, traffic: 88, priceTolerance: 1.08, sensitivity: 1.7, aestheticBonus: 1.22,
+      vibe: 'Mid permit ($135) • Tourist heavy—loves photogenic trucks & viral toppers'
+    },
+    {
+      id: 'midtown', name: 'Midtown', emoji: '🏢',
+      permit: 185, traffic: 124, priceTolerance: 0.98, sensitivity: 1.85, aestheticBonus: 0.95,
+      vibe: 'High permit ($185) • Huge lunch volume—requires high prep batch to cover fixed costs'
+    },
+    {
+      id: 'soho', name: 'SoHo', emoji: '🛍️',
+      permit: 220, traffic: 105, priceTolerance: 1.28, sensitivity: 1.5, aestheticBonus: 1.15,
+      vibe: 'Steep permit ($220) • Affluent shoppers—highest price tolerance, deadly if traffic is slow'
+    }
+  ];
+
+  const FORECASTS = [
+    {
+      icon: '☀️',
+      text: 'Sunny & Crisp — Steady sidewalk foot traffic across all boroughs.',
+      mentor: 'Fixed overhead ($95) + permit fees are sunk costs once you open. Check your Break-Even Target before locking in!',
+      trafficMult: 1.04, drinkBonus: 1.0, hypeBonus: 1.0, weather: 'sunny'
+    },
+    {
+      icon: '📱',
+      text: 'FoodTok Trend Alert — Street food videos are surging (+35% Hype)!',
+      mentor: 'Viral traffic only turns into profit if you have enough inventory prepped—and a margin above your ingredient cost.',
+      trafficMult: 1.12, drinkBonus: 1.0, hypeBonus: 1.35, weather: 'sunset'
+    },
+    {
+      icon: '🌧️',
+      text: 'Rainy Rush — Sidewalk foot traffic drops 28%! Risk of heavy unsold spoilage.',
+      mentor: 'Downsizing batches on rainy days protects cash flow. Unsold perishable inventory goes straight into the trash tonight.',
+      trafficMult: 0.72, drinkBonus: 0.85, hypeBonus: 0.95, weather: 'rainy'
+    },
+    {
+      icon: '🗽',
+      text: 'Weekend Tourist Surge — Crowds flood DUMBO, SoHo & Midtown (+22% traffic)!',
+      mentor: 'Peak demand days are when you test $1–$2 higher prices to expand unit margins and build cash reserves.',
+      trafficMult: 1.22, drinkBonus: 1.1, hypeBonus: 1.1, weather: 'sunny'
+    },
+    {
+      icon: '🥵',
+      text: 'NYC Heatwave — Thirsty crowds boost Boba (+35%), while heavy hot food slows (-12%).',
+      mentor: 'Product-market fit shifts with conditions. Never spend $120 on influencer ads when weather works against your menu.',
+      trafficMult: 0.96, drinkBonus: 1.35, hypeBonus: 1.05, weather: 'sunset'
+    }
+  ];
+
+  const PROMOS = [
+    { id: 'none', label: 'None', sub: '$0', cost: 0, hypeBoost: 0, trafficMult: 1.0 },
+    { id: 'flyers', label: '📄 Street Flyers', sub: '-$40', cost: 40, hypeBoost: 18, trafficMult: 1.15 },
+    { id: 'creator', label: '🤳 FoodTok Creator', sub: '-$120', cost: 120, hypeBoost: 60, trafficMult: 1.38 }
+  ];
+
+  const DILEMMAS = [
+    {
+      badge: '⚡ EQUIPMENT EMERGENCY',
+      title: 'Generator Inverter Sputtering!',
+      desc: 'Your main power inverter is overheating mid-shift. Without power, you cannot keep food at safe serving temperatures.',
+      options: [
+        {
+          title: 'Pay $85 Emergency Mobile Mechanic',
+          sub: 'Immediate -$85 expense, keep selling through the afternoon rush',
+          apply: () => ({ cashDelta: -85, demandMult: 1.0, capRatio: 1.0, hypeDelta: 0, tomorrowBonus: 1.0, log: '🔧 Paid $85 for emergency generator fix—kept the window open!', kind: 'bad' })
+        },
+        {
+          title: 'Shut Down Window Early',
+          sub: 'Save $85 repair cash, but cap remaining sales at 55% & spoil leftovers',
+          apply: () => ({ cashDelta: 0, demandMult: 0.65, capRatio: 0.58, hypeDelta: -12, tomorrowBonus: 1.0, log: '🔌 Closed early to save repair costs—remaining stock spoiled.', kind: 'bad' })
+        }
+      ]
+    },
+    {
+      badge: '🤳 CREATOR OPPORTUNITY',
+      title: 'NYC FoodTok Reviewer In Line!',
+      desc: 'A creator with 450K followers asks for free VIP samples for their crew in exchange for a same-day story tag.',
+      options: [
+        {
+          title: 'Comp 10 Free Servings',
+          sub: 'Lose 10 servings of sellable stock today, +25% traffic tomorrow & +35 Hype',
+          apply: () => ({ cashDelta: 0, demandMult: 1.08, capRatio: 1.0, freeUnits: 10, hypeDelta: 35, tomorrowBonus: 1.25, log: '🤳 Comped 10 servings to a FoodTok creator—buzz is surging!', kind: 'viral' })
+        },
+        {
+          title: 'Politely Decline (Full Price Only)',
+          sub: 'Protect today’s inventory & unit margins, no viral boost',
+          apply: () => ({ cashDelta: 0, demandMult: 1.0, capRatio: 1.0, hypeDelta: 0, tomorrowBonus: 1.0, log: '💼 Protected unit margins by charging full price to everyone.', kind: 'normal' })
+        }
+      ]
+    },
+    {
+      badge: '📦 SUPPLY CHAIN CRUNCH',
+      title: 'Prep Fridge Temperature Dip!',
+      desc: 'A door seal slipped and 15 prepped portions are borderline. Restocking emergency backup supplies costs double.',
+      options: [
+        {
+          title: 'Buy Emergency Backup Ingredients (-$75)',
+          sub: 'Spend $75 to restore full batch capacity for the evening rush',
+          apply: () => ({ cashDelta: -75, demandMult: 1.0, capRatio: 1.0, hypeDelta: 5, tomorrowBonus: 1.0, log: '🧊 Spent $75 on emergency restock to protect service quality.', kind: 'bad' })
+        },
+        {
+          title: 'Toss Borderline Stock & Cap Batch (-15 units)',
+          sub: 'Spend $0, protect food safety, but reduce max sellable servings by 15',
+          apply: () => ({ cashDelta: 0, demandMult: 1.0, capRatio: 1.0, discardUnits: 15, hypeDelta: 0, tomorrowBonus: 1.0, log: '🗑️ Discarded 15 questionable portions—quality over shortcuts.', kind: 'bad' })
+        }
+      ]
+    },
+    {
+      badge: '🏢 CORPORATE CATERING',
+      title: 'Last-Minute Office Bulk Order!',
+      desc: 'An office manager offers $180 flat cash for 20 servings right now—below your retail price, but guaranteed bulk cash.',
+      options: [
+        {
+          title: 'Accept Bulk Deal (+$180 for 20 servings)',
+          sub: 'Locks in $9/serving guaranteed revenue and eliminates spoilage risk on 20 units',
+          apply: () => ({ cashDelta: 180, demandMult: 0.92, capRatio: 1.0, bulkUnits: 20, hypeDelta: 10, tomorrowBonus: 1.05, log: '🤝 Closed a $180 corporate bulk order—instant cash flow!', kind: 'viral' })
+        },
+        {
+          title: 'Hold Stock for Retail Walk-Ups',
+          sub: 'Keep all servings for full-price sidewalk customers (higher upside, higher spoilage risk)',
+          apply: () => ({ cashDelta: 0, demandMult: 1.0, capRatio: 1.0, hypeDelta: 0, tomorrowBonus: 1.0, log: '🚶 Held inventory for full-price retail sidewalk customers.', kind: 'normal' })
+        }
+      ]
+    },
+    {
+      badge: '🌦️ SUDDEN WEATHER SHIFT',
+      title: 'Afternoon Drizzle & Slowdown!',
+      desc: 'Dark clouds rolled over NYC and foot traffic is thinning out faster than forecast.',
+      options: [
+        {
+          title: 'Run a $2 Happy Hour Flash Discount',
+          sub: 'Cut price by $2 for the rest of the shift to clear perishable inventory',
+          apply: () => ({ cashDelta: 0, demandMult: 1.28, capRatio: 1.0, priceDelta: -2, hypeDelta: 8, tomorrowBonus: 1.0, log: '🏷️ Launched a $2 flash discount to clear perishables before close!', kind: 'normal' })
+        },
+        {
+          title: 'Hold Full Menu Price',
+          sub: 'Preserve margin per sale, even if fewer customers buy in the rain',
+          apply: () => ({ cashDelta: 0, demandMult: 0.85, capRatio: 1.0, hypeDelta: 0, tomorrowBonus: 1.0, log: '☔ Held firm on menu price despite the afternoon drizzle.', kind: 'normal' })
+        }
+      ]
+    }
+  ];
+
+  // --- STATE ---
+  let state = {};
+
+  function initState() {
+    state = {
+      day: 0,
+      maxDays: 7,
+      cash: STARTING_CASH,
+      hype: 100,
+      peakHype: 100,
+      totalServed: 0,
+      totalWasted: 0,
+      totalRevenue: 0,
+      totalExpenses: 0,
+      tomorrowTrafficMult: 1.0,
+      failureReasons: [],
+      truck: {
+        name: 'BIRRIA BROS NYC',
+        color: SWATCHES[0].hex,
+        wrap: 'clean',
+        topper: 'taco',
+        dishId: 'birria'
+      },
+      prep: {
+        spotId: 'wsp',
+        qty: 60,
+        price: 13,
+        promoId: 'none'
+      },
+      forecast: FORECASTS[0],
+      simTimer: null
+    };
+  }
+
+  const el = (id) => document.getElementById(id);
+
+  function formatMoney(val) {
+    const sign = val < 0 ? '-' : '';
+    return `${sign}$${Math.abs(Math.round(val)).toLocaleString()}`;
+  }
+
+  // --- SVG TOPPERS ---
+  function renderTopperSvg(type) {
+    const g = el('roofTopper');
+    if (type === 'taco') {
+      g.innerHTML = `
+        <path d="M14 48 A 40 34 0 0 1 94 48 Z" fill="#facc15" stroke="#241e2e" stroke-width="3.5"/>
+        <path d="M20 44 Q32 32 44 42 Q56 30 68 42 Q78 34 86 44" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="40" cy="40" r="4" fill="#ef4444"/>
+        <circle cx="66" cy="39" r="4" fill="#ef4444"/>
+      `;
+    } else if (type === 'boba') {
+      g.innerHTML = `
+        <rect x="64" y="2" width="8" height="22" rx="3" fill="#241e2e" transform="rotate(14 64 2)"/>
+        <polygon points="34,18 76,18 70,50 40,50" fill="#e9d5ff" stroke="#241e2e" stroke-width="3.5"/>
+        <ellipse cx="55" cy="18" rx="22" ry="5" fill="#ff4d79" stroke="#241e2e" stroke-width="3"/>
+        <circle cx="46" cy="43" r="3.5" fill="#241e2e"/>
+        <circle cx="55" cy="44" r="3.5" fill="#241e2e"/>
+        <circle cx="64" cy="43" r="3.5" fill="#241e2e"/>
+      `;
+    } else if (type === 'donut') {
+      g.innerHTML = `
+        <circle cx="54" cy="32" r="22" fill="#f59e0b" stroke="#241e2e" stroke-width="3.5"/>
+        <path d="M33 28 Q42 36 54 30 Q66 37 75 28 A 21 21 0 0 0 33 28 Z" fill="#ff4d79"/>
+        <circle cx="54" cy="32" r="7" fill="#e0f2fe" stroke="#241e2e" stroke-width="3"/>
+        <line x1="44" y1="18" x2="49" y2="20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="60" y1="17" x2="64" y2="21" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
+      `;
+    } else if (type === 'crown') {
+      g.innerHTML = `
+        <polygon points="24,48 28,20 42,34 54,14 66,34 80,20 84,48" fill="#facc15" stroke="#241e2e" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="28" cy="18" r="3.5" fill="#ff4d79" stroke="#241e2e" stroke-width="2"/>
+        <circle cx="54" cy="12" r="4" fill="#0ea5e9" stroke="#241e2e" stroke-width="2"/>
+        <circle cx="80" cy="18" r="3.5" fill="#ff4d79" stroke="#241e2e" stroke-width="2"/>
+      `;
+    } else if (type === 'flame') {
+      g.innerHTML = `
+        <path d="M54 8 C68 22, 78 32, 72 46 C66 52, 42 52, 36 46 C30 34, 42 24, 46 16 C48 22, 52 22, 54 8 Z" fill="#f97316" stroke="#241e2e" stroke-width="3.5"/>
+        <path d="M54 22 C60 30, 64 36, 60 44 C56 47, 48 47, 45 44 C42 37, 48 31, 54 22 Z" fill="#facc15"/>
+      `;
+    }
+  }
+
+  function updateTruckPreview() {
+    el('truckBodyBase').setAttribute('fill', state.truck.color);
+    el('cabAccent').setAttribute('fill', state.truck.color);
+    document.querySelectorAll('.awning-stripe').forEach(s => s.setAttribute('fill', state.truck.color));
+
+    const wrapEl = el('truckBodyWrap');
+    const flamesEl = el('truckFlames');
+    flamesEl.classList.add('hidden');
+    wrapEl.setAttribute('fill', 'none');
+
+    if (state.truck.wrap === 'stripes') {
+      wrapEl.setAttribute('fill', 'url(#pat-stripes)');
+    } else if (state.truck.wrap === 'checker') {
+      wrapEl.setAttribute('fill', 'url(#pat-checker)');
+    } else if (state.truck.wrap === 'flames') {
+      flamesEl.classList.remove('hidden');
+    }
+
+    renderTopperSvg(state.truck.topper);
+
+    const bannerText = (state.truck.name.trim() || 'NYC VIRAL TRUCK').toUpperCase().slice(0, 20);
+    el('truckNameSvg').textContent = bannerText;
+  }
+
+  function updateTopBar(bump = false) {
+    el('dayBadge').textContent = state.day === 0 ? 'GARAGE' : `DAY ${state.day} / ${state.maxDays}`;
+    el('hypeBadge').textContent = `🔥 ${Math.round(state.hype)} Hype`;
+
+    const pill = el('cashPill');
+    pill.textContent = formatMoney(state.cash);
+    pill.classList.toggle('negative', state.cash < 0);
+
+    if (bump) {
+      pill.classList.remove('bump');
+      void pill.offsetWidth;
+      pill.classList.add('bump');
+    }
+  }
+
+  function showScreen(screenId) {
+    ['screenCustomize', 'screenPrep', 'screenSim', 'screenReceipt', 'screenFinale'].forEach(id => {
+      el(id).classList.toggle('hidden', id !== screenId);
+    });
+    el('simHud').classList.toggle('hidden', screenId !== 'screenSim');
+  }
+
+  // --- SCREEN 1: CUSTOMIZER ---
+  function buildCustomizer() {
+    const swatchBox = el('colorSwatches');
+    swatchBox.innerHTML = '';
+    SWATCHES.forEach(s => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-btn' + (state.truck.color === s.hex ? ' active' : '');
+      btn.style.background = s.hex;
+      btn.setAttribute('aria-label', s.name);
+      btn.onclick = () => {
+        state.truck.color = s.hex;
+        swatchBox.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateTruckPreview();
+      };
+      swatchBox.appendChild(btn);
+    });
+
+    const wrapBox = el('wrapChoices');
+    wrapBox.innerHTML = '';
+    WRAPS.forEach(w => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-chip' + (state.truck.wrap === w.id ? ' active' : '');
+      btn.textContent = w.label;
+      btn.onclick = () => {
+        state.truck.wrap = w.id;
+        wrapBox.querySelectorAll('.choice-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateTruckPreview();
+      };
+      wrapBox.appendChild(btn);
+    });
+
+    const topBox = el('topperChoices');
+    topBox.innerHTML = '';
+    TOPPERS.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-chip' + (state.truck.topper === t.id ? ' active' : '');
+      btn.textContent = t.label;
+      btn.onclick = () => {
+        state.truck.topper = t.id;
+        topBox.querySelectorAll('.choice-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateTruckPreview();
+      };
+      topBox.appendChild(btn);
+    });
+
+    const dishBox = el('dishChoices');
+    dishBox.innerHTML = '';
+    MENU_ITEMS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-chip' + (state.truck.dishId === m.id ? ' active' : '');
+      btn.innerHTML = `<span>${m.emoji} ${m.name}</span><span class="sub">Cost $${m.cost} • Rec $${m.suggested}</span>`;
+      btn.onclick = () => {
+        state.truck.dishId = m.id;
+        state.prep.price = m.suggested;
+        dishBox.querySelectorAll('.choice-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+      dishBox.appendChild(btn);
+    });
+
+    el('truckNameInput').value = state.truck.name;
+    updateTruckPreview();
+  }
+
+  function getDish() {
+    return MENU_ITEMS.find(m => m.id === state.truck.dishId) || MENU_ITEMS[0];
+  }
+
+  function getSpot() {
+    return NEIGHBORHOODS.find(n => n.id === state.prep.spotId) || NEIGHBORHOODS[0];
+  }
+
+  function getPromo() {
+    return PROMOS.find(p => p.id === state.prep.promoId) || PROMOS[0];
+  }
+
+  // --- SCREEN 2: DAILY PREP ---
+  function getDynamicFounderTip() {
+    if (state.cash < 380) {
+      return `Low Cash Alert (${formatMoney(state.cash)} left): Prioritize low-permit spots like Washington Sq. Park ($60) and lean batches to protect your survival runway above $${MIN_PLAYABLE_CASH}.`;
+    }
+    if (state.cash >= 1800) {
+      return `Strong Cash Reserve (${formatMoney(state.cash)}): You have the runway to test high-traffic permits like Midtown or SoHo—just watch the neighborhood price ceiling.`;
+    }
+    return state.forecast.mentor;
+  }
+
+  function enterPrepScreen() {
+    const stage = el('truckStage');
+    stage.classList.remove('rainy', 'sunset');
+    if (state.forecast.weather === 'rainy') stage.classList.add('rainy');
+    if (state.forecast.weather === 'sunset') stage.classList.add('sunset');
+
+    el('prepTitle').textContent = `Day ${state.day} Strategy`;
+    el('forecastIcon').textContent = state.forecast.icon;
+    el('forecastText').textContent = state.forecast.text;
+    el('mentorHintText').textContent = getDynamicFounderTip();
+
+    const dish = getDish();
+    el('dishCostBadge').textContent = `$${dish.cost}/serving`;
+    el('dishNameBadge').textContent = `${dish.emoji} ${dish.name}`;
+
+    const spotList = el('spotList');
+    spotList.innerHTML = '';
+    NEIGHBORHOODS.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'spot-card' + (state.prep.spotId === n.id ? ' active' : '');
+      div.innerHTML = `
+        <div>
+          <div class="spot-title">${n.emoji} ${n.name}</div>
+          <div class="spot-meta">${n.vibe}</div>
+        </div>
+        <div class="spot-fee">$${n.permit} permit</div>
+      `;
+      div.onclick = () => {
+        state.prep.spotId = n.id;
+        spotList.querySelectorAll('.spot-card').forEach(c => c.classList.remove('active'));
+        div.classList.add('active');
+        refreshPrepCalc();
+      };
+      spotList.appendChild(div);
+    });
+
+    const promoBox = el('promoChoices');
+    promoBox.innerHTML = '';
+    PROMOS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-chip' + (state.prep.promoId === p.id ? ' active' : '');
+      btn.innerHTML = `<span>${p.label}</span><span class="sub">${p.sub}</span>`;
+      btn.onclick = () => {
+        state.prep.promoId = p.id;
+        promoBox.querySelectorAll('.choice-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        refreshPrepCalc();
+      };
+      promoBox.appendChild(btn);
+    });
+
+    el('qtySlider').value = state.prep.qty;
+    el('priceSlider').value = state.prep.price;
+
+    updateTopBar();
+    refreshPrepCalc();
+    showScreen('screenPrep');
+  }
+
+  function refreshPrepCalc() {
+    const dish = getDish();
+    const spot = getSpot();
+    const promo = getPromo();
+
+    const qty = Number(el('qtySlider').value);
+    const price = Number(el('priceSlider').value);
+    state.prep.qty = qty;
+    state.prep.price = price;
+
+    const ingCost = qty * dish.cost;
+    el('qtyVal').textContent = `${qty} servings`;
+    el('spoilageNote').textContent = `Ingredient cost: $${ingCost} • Unsold servings spoil at night.`;
+
+    el('priceVal').textContent = `$${price}`;
+    const margin = price - dish.cost;
+    el('marginNote').textContent = margin >= 0
+      ? `Profit margin: +$${margin} per serving sold`
+      : `Warning: Losing $${Math.abs(margin)} per serving sold!`;
+
+    const effectiveIdeal = dish.suggested * spot.priceTolerance;
+    const ratio = price / effectiveIdeal;
+    const pill = el('priceReactionPill');
+    if (ratio <= 0.86) {
+      pill.textContent = 'Steal!';
+      pill.style.background = '#dcfce7';
+      pill.style.color = '#15803d';
+    } else if (ratio <= 1.08) {
+      pill.textContent = 'Sweet Spot';
+      pill.style.background = '#ede9fe';
+      pill.style.color = '#5b21b6';
+    } else if (ratio <= 1.24) {
+      pill.textContent = 'Pricey (Walk-Aways)';
+      pill.style.background = '#fef3c7';
+      pill.style.color = '#b45309';
+    } else {
+      pill.textContent = 'Outrageous!';
+      pill.style.background = '#fee2e2';
+      pill.style.color = '#b91c1c';
+    }
+
+    const totalOutlay = FIXED_OVERHEAD + spot.permit + ingCost + promo.cost;
+    const breakEvenUnits = price > 0 ? Math.ceil(totalOutlay / price) : 999;
+
+    el('costOverhead').textContent = `$${FIXED_OVERHEAD}`;
+    el('costPermit').textContent = `$${spot.permit}`;
+    el('costQtyLabel').textContent = qty;
+    el('costIngredients').textContent = `$${ingCost}`;
+    el('costPromo').textContent = `$${promo.cost}`;
+    el('costTotal').textContent = `$${totalOutlay}`;
+    el('breakEvenLabel').textContent = breakEvenUnits > qty
+      ? `${breakEvenUnits} servings (Impossible at ${qty} prepped!)`
+      : `${breakEvenUnits} of ${qty} servings`;
+
+    const box = el('costBreakdown');
+    const openBtn = el('openWindowBtn');
+    if (totalOutlay > state.cash) {
+      box.classList.add('warn');
+      openBtn.disabled = true;
+      openBtn.textContent = `Insufficient Cash (Need $${totalOutlay - state.cash} more)`;
+    } else {
+      box.classList.remove('warn');
+      openBtn.disabled = false;
+      openBtn.textContent = 'Open Service Window →';
+    }
+  }
+
+  // --- SCREEN 3: LIVE SHIFT SIMULATION ---
+  function spawnStreetEffect(price, isWalkAway = false) {
+    const stage = el('truckStage');
+    const walkers = ['🚶‍♀️', '🚶‍♂️', '🧑‍🎤', '👩‍💼', '🕺', '🧕', '🧔', '📸'];
+    const ped = document.createElement('div');
+    ped.className = 'pedestrian';
+    ped.textContent = walkers[Math.floor(Math.random() * walkers.length)];
+    stage.appendChild(ped);
+    setTimeout(() => ped.remove(), 2200);
+
+    const pop = document.createElement('div');
+    pop.className = 'float-popup' + (isWalkAway ? ' walkaway' : '');
+    pop.textContent = isWalkAway ? `Too pricey! ($${price})` : `+$${price}!`;
+    pop.style.left = `${42 + Math.random() * 20}%`;
+    pop.style.bottom = '96px';
+    stage.appendChild(pop);
+    setTimeout(() => pop.remove(), 1050);
+  }
+
+  function pushTicker(msg, kind = 'normal') {
+    const box = el('simTicker');
+    const div = document.createElement('div');
+    div.className = 'ticker-item' + (kind === 'viral' ? ' viral' : kind === 'bad' ? ' bad' : '');
+    div.textContent = msg;
+    box.prepend(div);
+  }
+
+  function runShiftSimulation() {
+    const dish = getDish();
+    const spot = getSpot();
+    const promo = getPromo();
+
+    const ingCost = state.prep.qty * dish.cost;
+    const totalUpfront = FIXED_OVERHEAD + spot.permit + ingCost + promo.cost;
+    state.cash -= totalUpfront;
+    updateTopBar(true);
+
+    // Demand & Price Elasticity Calculation
+    const effectiveIdeal = dish.suggested * spot.priceTolerance;
+    const priceRatio = state.prep.price / effectiveIdeal;
+    const priceFactor = priceRatio > 1
+      ? Math.pow(1 / priceRatio, spot.sensitivity * 1.35)
+      : Math.pow(1 / priceRatio, 1.15);
+
+    const isOverpriced = priceRatio > 1.14;
+    const hypeMult = 1 + (state.hype / 340);
+    const aestheticMult = state.truck.wrap !== 'clean' ? spot.aestheticBonus : 1.0;
+    const drinkMult = dish.isDrink ? state.forecast.drinkBonus : (state.forecast.icon === '🥵' ? 0.88 : 1.0);
+
+    const rawDemand = spot.traffic * priceFactor * hypeMult * aestheticMult * drinkMult * state.forecast.trafficMult * promo.trafficMult * state.tomorrowTrafficMult;
+    state.tomorrowTrafficMult = 1.0;
+
+    const variance = 0.88 + Math.random() * 0.22;
+    let potentialDemand = Math.max(4, Math.round(rawDemand * variance));
+    let availableInventory = state.prep.qty;
+    let activePrice = state.prep.price;
+    let dilemmaCashDelta = 0;
+    let dilemmaHypeDelta = 0;
+    let bulkRevenue = 0;
+    let bulkUnitsSold = 0;
+    let freeCompedUnits = 0;
+    let discardedUnits = 0;
+
+    let targetSold = Math.min(availableInventory, potentialDemand);
+
+    // Viral & Hype calculation
+    const viralProb = Math.min(0.80, (state.hype / 460) + (promo.id === 'creator' ? 0.30 : promo.id === 'flyers' ? 0.10 : 0.05));
+    const viralHit = Math.random() < viralProb && !isOverpriced;
+    let hypeEarned = Math.round(((targetSold * 0.36) + promo.hypeBoost + (viralHit ? 42 : 4)) * dish.viralAppeal * state.forecast.hypeBonus);
+    if (isOverpriced) {
+      hypeEarned = Math.max(-10, Math.round(hypeEarned * 0.35) - 12);
+    }
+
+    // Prepare Sim Screen
+    showScreen('screenSim');
+    el('simTitle').textContent = `Serving ${spot.name}...`;
+    el('simDishBadge').textContent = `${dish.emoji} ${dish.name} • $${activePrice}`;
+    el('simTicker').innerHTML = '';
+    el('simProgress').style.width = '0%';
+    el('simClock').textContent = '11:00 AM';
+    el('simSold').textContent = `Sold: 0 / ${availableInventory}`;
+    el('simHypeText').textContent = `${Math.round(state.hype)} Hype`;
+    el('simHypeBar').style.width = `${Math.min(100, Math.round((state.hype / 600) * 100))}%`;
+
+    pushTicker(`🚚 Open in ${spot.name}! Daily overhead ($${FIXED_OVERHEAD}) + permit ($${spot.permit}) deducted.`);
+
+    const clockLabels = ['11:00 AM', '12:15 PM', '1:30 PM', '3:00 PM', '5:00 PM', '6:45 PM', '8:30 PM'];
+    let step = 0;
+    const totalSteps = 18;
+    let soldSoFar = 0;
+    let retailRevenueSoFar = 0;
+    let soldOutLogged = false;
+    let dilemmaTriggered = false;
+    let paused = false;
+
+    function completeShift() {
+      clearInterval(state.simTimer);
+      state.simTimer = null;
+
+      const remaining = targetSold - soldSoFar;
+      if (remaining > 0) {
+        soldSoFar = targetSold;
+        const addRev = remaining * activePrice;
+        retailRevenueSoFar += addRev;
+        state.cash += addRev;
+      }
+
+      const totalUnitsMoved = soldSoFar + bulkUnitsSold;
+      const wastedSpoilageUnits = Math.max(0, state.prep.qty - totalUnitsMoved - freeCompedUnits);
+
+      state.hype = Math.max(20, state.hype + hypeEarned + dilemmaHypeDelta);
+      state.peakHype = Math.max(state.peakHype, state.hype);
+      state.totalServed += totalUnitsMoved;
+      state.totalWasted += wastedSpoilageUnits;
+
+      const grossRevenue = retailRevenueSoFar + bulkRevenue;
+      const totalDailyExpenses = totalUpfront - Math.min(0, dilemmaCashDelta);
+      const netProfit = grossRevenue - totalDailyExpenses;
+
+      state.totalRevenue += grossRevenue;
+      state.totalExpenses += totalDailyExpenses;
+
+      updateTopBar(true);
+      showReceipt({
+        sold: totalUnitsMoved,
+        prepped: state.prep.qty,
+        wasted: wastedSpoilageUnits,
+        freeComped: freeCompedUnits,
+        discarded: discardedUnits,
+        potentialDemand: potentialDemand + bulkUnitsSold,
+        grossRevenue,
+        overheadFee: FIXED_OVERHEAD,
+        permitFee: spot.permit,
+        ingCost,
+        promoCost: promo.cost,
+        dilemmaCashDelta,
+        netProfit,
+        hypeEarned: hypeEarned + dilemmaHypeDelta,
+        isOverpriced,
+        promoId: promo.id,
+        spotName: spot.name,
+        weather: state.forecast.weather
+      });
+    }
+
+    function openDilemmaModal() {
+      paused = true;
+      const dilemma = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
+      el('dilemmaBadge').textContent = dilemma.badge;
+      el('dilemmaTitle').textContent = dilemma.title;
+      el('dilemmaDesc').textContent = dilemma.desc;
+
+      const choiceBox = el('dilemmaChoices');
+      choiceBox.innerHTML = '';
+
+      dilemma.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dilemma-btn';
+        btn.innerHTML = `<span class="dilemma-btn-title">${opt.title}</span><span class="dilemma-btn-sub">${opt.sub}</span>`;
+        btn.onclick = () => {
+          const res = opt.apply({});
+          if (res.cashDelta) {
+            dilemmaCashDelta += res.cashDelta;
+            state.cash += res.cashDelta;
+            updateTopBar(true);
+          }
+          if (res.hypeDelta) dilemmaHypeDelta += res.hypeDelta;
+          if (res.tomorrowBonus) state.tomorrowTrafficMult = res.tomorrowBonus;
+          if (res.priceDelta) {
+            activePrice = Math.max(4, activePrice + res.priceDelta);
+            el('simDishBadge').textContent = `${dish.emoji} ${dish.name} • $${activePrice}`;
+          }
+          if (res.freeUnits) {
+            freeCompedUnits += res.freeUnits;
+            availableInventory = Math.max(soldSoFar, availableInventory - res.freeUnits);
+          }
+          if (res.discardUnits) {
+            discardedUnits += res.discardUnits;
+            availableInventory = Math.max(soldSoFar, availableInventory - res.discardUnits);
+          }
+          if (res.bulkUnits) {
+            const actualBulk = Math.min(res.bulkUnits, Math.max(0, availableInventory - soldSoFar));
+            bulkUnitsSold += actualBulk;
+            bulkRevenue += res.cashDelta;
+            availableInventory = Math.max(soldSoFar, availableInventory - actualBulk);
+          }
+          if (res.capRatio && res.capRatio < 1.0) {
+            availableInventory = Math.max(soldSoFar, Math.round(availableInventory * res.capRatio));
+          }
+          if (res.demandMult) {
+            potentialDemand = Math.max(soldSoFar, Math.round(potentialDemand * res.demandMult));
+          }
+
+          targetSold = Math.max(soldSoFar, Math.min(availableInventory, potentialDemand));
+          pushTicker(res.log, res.kind);
+          el('dilemmaModal').classList.add('hidden');
+          paused = false;
+        };
+        choiceBox.appendChild(btn);
+      });
+
+      el('dilemmaModal').classList.remove('hidden');
+    }
+
+    el('skipSimBtn').onclick = () => {
+      if (!paused) completeShift();
+    };
+
+    state.simTimer = setInterval(() => {
+      if (paused) return;
+
+      step++;
+      const pct = Math.min(100, Math.round((step / totalSteps) * 100));
+      el('simProgress').style.width = `${pct}%`;
+      el('simClock').textContent = clockLabels[Math.min(clockLabels.length - 1, Math.floor((step / totalSteps) * clockLabels.length))];
+
+      const targetNow = Math.round((step / totalSteps) * targetSold);
+      const delta = Math.max(0, targetNow - soldSoFar);
+
+      if (delta > 0) {
+        soldSoFar += delta;
+        const rev = delta * activePrice;
+        retailRevenueSoFar += rev;
+        state.cash += rev;
+        updateTopBar(false);
+        spawnStreetEffect(activePrice, false);
+      } else if (isOverpriced && step % 2 === 0) {
+        spawnStreetEffect(activePrice, true);
+      }
+
+      el('simSold').textContent = `Sold: ${soldSoFar + bulkUnitsSold} / ${state.prep.qty}`;
+      const liveHype = Math.max(20, state.hype + Math.round((step / totalSteps) * hypeEarned) + dilemmaHypeDelta);
+      el('simHypeText').textContent = `${liveHype} Hype`;
+      el('simHypeBar').style.width = `${Math.min(100, Math.round((liveHype / 600) * 100))}%`;
+
+      if (step === 4) {
+        if (isOverpriced) {
+          pushTicker(`💸 Walkers are checking your $${activePrice} menu and walking away!`, 'bad');
+        } else if (promo.id === 'creator') {
+          pushTicker('🤳 Influencer story went live—foot traffic surging!', 'viral');
+        } else if (state.forecast.weather === 'rainy') {
+          pushTicker('🌧️ Rainy sidewalks are keeping casual browsers indoors.', 'bad');
+        } else {
+          pushTicker('🚇 Lunch crowd stepping off the subway toward your window!');
+        }
+      }
+
+      if (step === 9 && !dilemmaTriggered) {
+        dilemmaTriggered = true;
+        openDilemmaModal();
+        return;
+      }
+
+      if (soldSoFar >= availableInventory && !soldOutLogged) {
+        soldOutLogged = true;
+        pushTicker(`🎉 SOLD OUT! All available ${dish.name} snapped up!`, 'viral');
+      }
+
+      if (step >= totalSteps) {
+        completeShift();
+      }
+    }, 360);
+  }
+
+  // --- DIAGNOSTIC BUSINESS BUILDER LESSON ENGINE ---
+  function buildBusinessLesson(r) {
+    const spoilageLoss = r.wasted * getDish().cost;
+    const unmetDemand = r.potentialDemand - r.sold;
+
+    if (r.netProfit < 0 && r.isOverpriced) {
+      state.failureReasons.push('Overpricing above neighborhood price tolerance');
+      return {
+        tone: 'loss',
+        tag: '💡 Pricing & Price Elasticity',
+        title: 'High Prices Killed Your Conversion Rate',
+        body: `Charging $${state.prep.price} in ${r.spotName} caused customers to walk away, leaving ${r.wasted} unsold servings ($${spoilageLoss} spoiled). Raising prices only boosts profit when your target demographic is willing to pay.`
+      };
+    }
+
+    if (r.netProfit < 0 && r.wasted >= r.prepped * 0.3) {
+      state.failureReasons.push('Perishable inventory spoilage from over-prepping');
+      return {
+        tone: 'loss',
+        tag: '💡 Inventory & Spoilage Control',
+        title: 'Unsold Perishables Ate Your Margin',
+        body: `You threw away ${r.wasted} unsold servings—a direct $${spoilageLoss} loss on top of $${r.overheadFee + r.permitFee} in fixed overhead & permits. Lean startups scale batches down on rainy or slow days.`
+      };
+    }
+
+    if (r.netProfit < 0 && r.promoId === 'creator') {
+      state.failureReasons.push('High customer acquisition spend without sufficient margin/volume');
+      return {
+        tone: 'loss',
+        tag: '💡 Marketing ROI & CAC',
+        title: 'Paid Hype Couldn’t Cover Fixed Costs',
+        body: `Spending $${r.promoCost} on influencer marketing raised your customer acquisition cost, while fixed overhead ($${r.overheadFee}) and permit fees ($${r.permitFee}) required higher volume to break even.`
+      };
+    }
+
+    if (r.netProfit < 0) {
+      state.failureReasons.push('High fixed overhead & permit burn rate');
+      return {
+        tone: 'loss',
+        tag: '💡 Fixed Overhead & Break-Even',
+        title: 'Revenue Missed Your Break-Even Point',
+        body: `Before selling a single item, you owed $${r.overheadFee + r.permitFee} in fixed overhead and permits. Always check your break-even sales target before committing to steep neighborhood fees.`
+      };
+    }
+
+    if (r.wasted === 0 && unmetDemand >= 15) {
+      return {
+        tone: 'warn',
+        tag: '💡 Opportunity Cost & Scaling',
+        title: 'You Sold Out—With Money Left on the Table!',
+        body: `Strong profit (+${formatMoney(r.netProfit)}), but roughly ${unmetDemand} more customers wanted to buy! When demand outstrips supply, test a $1–$2 price increase or prep larger batches tomorrow.`
+      };
+    }
+
+    return {
+      tone: 'profit',
+      tag: '💡 Unit Economics & Cash Flow',
+      title: 'Healthy Profit Margin & Inventory Discipline',
+      body: `You cleared $${r.overheadFee + r.permitFee} in fixed costs, kept spoilage low (${r.wasted} wasted), and netted +${formatMoney(r.netProfit)}. Protect your cash buffer so one rainy shift never sinks your business.`
+    };
+  }
+
+  // --- SCREEN 4A: DAILY RECEIPT ---
+  function showReceipt(r) {
+    showScreen('screenReceipt');
+    el('receiptTitle').textContent = `Day ${state.day} P&L Receipt`;
+    const hypeSign = r.hypeEarned >= 0 ? '+' : '';
+    el('receiptHypeGain').textContent = `${hypeSign}${r.hypeEarned} Hype`;
+
+    if (r.netProfit < 0) {
+      el('receiptSummaryText').textContent = `📉 You lost ${formatMoney(Math.abs(r.netProfit))} today—review your lesson and P&L below.`;
+    } else if (r.wasted === 0) {
+      el('receiptSummaryText').textContent = '🔥 Complete sell-out! Zero food waste and positive cash flow.';
+    } else if (r.netProfit >= 200) {
+      el('receiptSummaryText').textContent = '💸 High-margin NYC shift! Your cash reserve is growing.';
+    } else {
+      el('receiptSummaryText').textContent = '👍 Profitable shift—keep balancing batch size against fixed costs.';
+    }
+
+    const lesson = buildBusinessLesson(r);
+    const lessonCard = el('receiptLessonCard');
+    lessonCard.classList.remove('loss', 'profit');
+    if (lesson.tone === 'loss') lessonCard.classList.add('loss');
+    if (lesson.tone === 'profit') lessonCard.classList.add('profit');
+    el('receiptLessonTag').textContent = lesson.tag;
+    el('receiptLessonTitle').textContent = lesson.title;
+    el('receiptLessonBody').textContent = lesson.body;
+
+    const dilemmaRow = r.dilemmaCashDelta !== 0
+      ? `<div class="receipt-row">
+          <span>Mid-Shift Event Impact</span>
+          <span class="${r.dilemmaCashDelta >= 0 ? 'pos' : 'neg'}">${r.dilemmaCashDelta >= 0 ? '+' : ''}${formatMoney(r.dilemmaCashDelta)}</span>
+        </div>`
+      : '';
+
+    el('receiptBody').innerHTML = `
+      <div class="receipt-row">
+        <span>Servings Sold (${r.sold} / ${r.prepped} prepped)</span>
+        <span class="${r.wasted > 0 ? 'neg' : 'pos'}">${r.wasted > 0 ? `${r.wasted} spoiled` : '0 waste'}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Gross Revenue</span>
+        <span class="pos">+${formatMoney(r.grossRevenue)}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Fixed Daily Overhead</span>
+        <span class="neg">-${formatMoney(r.overheadFee)}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Neighborhood Permit</span>
+        <span class="neg">-${formatMoney(r.permitFee)}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Ingredients / COGS</span>
+        <span class="neg">-${formatMoney(r.ingCost)}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Marketing Spend</span>
+        <span class="neg">-${formatMoney(r.promoCost)}</span>
+      </div>
+      ${dilemmaRow}
+      <div class="receipt-row total">
+        <span>Net Daily Profit / Loss</span>
+        <span class="${r.netProfit >= 0 ? 'pos' : 'neg'}">${r.netProfit >= 0 ? '+' : ''}${formatMoney(r.netProfit)}</span>
+      </div>
+    `;
+
+    const nextBtn = el('nextDayBtn');
+    if (state.cash < MIN_PLAYABLE_CASH) {
+      nextBtn.className = 'btn btn-primary';
+      nextBtn.textContent = 'View Bankruptcy Report →';
+      nextBtn.onclick = () => showFinale(true);
+    } else if (state.day >= state.maxDays) {
+      nextBtn.className = 'btn btn-mint';
+      nextBtn.textContent = 'See 7-Day Empire Finale 👑';
+      nextBtn.onclick = () => showFinale(false);
+    } else {
+      nextBtn.className = 'btn btn-mint';
+      nextBtn.textContent = `Prep Day ${state.day + 1} →`;
+      nextBtn.onclick = () => {
+        state.day++;
+        state.forecast = FORECASTS[Math.floor(Math.random() * FORECASTS.length)];
+        enterPrepScreen();
+      };
+    }
+  }
+
+  // --- SCREEN 4B: 7-DAY EMPIRE FINALE / BANKRUPTCY ---
+  function showFinale(bankrupt) {
+    showScreen('screenFinale');
+    const netChange = state.cash - STARTING_CASH;
+    const dish = getDish();
+
+    let rank = 'SIDEWALK SURVIVOR';
+    let icon = '🚚';
+    let sub = 'You made it through 7 days in NYC, though thin margins kept growth modest.';
+
+    if (bankrupt) {
+      rank = 'OUT OF BUSINESS • BANKRUPTCY';
+      icon = '📉';
+      sub = `Cash fell to ${formatMoney(state.cash)} (below the $${MIN_PLAYABLE_CASH} needed to cover overhead, permit, and ingredients for the next shift).`;
+    } else if (state.cash >= 2800 && state.peakHype >= 380) {
+      rank = 'NYC STREET FOOD LEGEND';
+      icon = '👑';
+      sub = `${state.truck.name} mastered unit economics and viral demand across New York!`;
+    } else if (state.cash >= 1900) {
+      rank = 'FOODTOK SENSATION';
+      icon = '🔥';
+      sub = `Your ${dish.name} generated strong net margins and serious NYC buzz!`;
+    } else if (state.cash >= STARTING_CASH) {
+      rank = 'PROFITABLE OPERATOR';
+      icon = '🗽';
+      sub = 'You finished in the black—proof that disciplined cost control beats hype alone.';
+    } else {
+      rank = 'IN THE RED (NET LOSS)';
+      icon = '⚠️';
+      sub = 'You survived all 7 days, but operating losses eroded your starting $1,200 capital.';
+    }
+
+    el('finaleIcon').textContent = icon;
+    el('finaleRank').textContent = rank;
+    el('finaleHeading').textContent = bankrupt ? 'Bankruptcy on Day ' + state.day : `${state.truck.name}`;
+    el('finaleSub').textContent = sub;
+
+    el('finaleReceipt').innerHTML = `
+      <div class="receipt-row">
+        <span>Signature Dish</span>
+        <span>${dish.emoji} ${dish.name}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Total Servings Sold</span>
+        <span>${state.totalServed.toLocaleString()} sold (${state.totalWasted} spoiled)</span>
+      </div>
+      <div class="receipt-row">
+        <span>Peak Viral Hype</span>
+        <span>🔥 ${Math.round(state.peakHype)}</span>
+      </div>
+      <div class="receipt-row">
+        <span>Cumulative Net Profit / Loss</span>
+        <span class="${netChange >= 0 ? 'pos' : 'neg'}">${netChange >= 0 ? '+' : ''}${formatMoney(netChange)}</span>
+      </div>
+      <div class="receipt-row total">
+        <span>Ending Cash Balance</span>
+        <span class="${state.cash >= STARTING_CASH ? 'pos' : 'neg'}">${formatMoney(state.cash)}</span>
+      </div>
+    `;
+
+    const takeawayCard = el('finaleTakeawayCard');
+    takeawayCard.classList.remove('loss', 'profit');
+    if (bankrupt || netChange < 0) {
+      takeawayCard.classList.add('loss');
+      const topCause = state.failureReasons[0] || 'Fixed overhead ($95/day) + permit costs exceeding gross margin';
+      el('finaleTakeawayTag').textContent = '🎓 Founder Post-Mortem';
+      el('finaleTakeawayTitle').textContent = 'Why Most First-Time Food Businesses Fail';
+      el('finaleTakeawayBody').textContent = `Primary root cause in your run: ${topCause}. Successful founders protect cash reserves, match price to neighborhood demographics, and scale inventory only after validating demand.`;
+    } else {
+      takeawayCard.classList.add('profit');
+      el('finaleTakeawayTag').textContent = '🎓 Founder Playbook';
+      el('finaleTakeawayTitle').textContent = 'What Made Your Business Profitable';
+      el('finaleTakeawayBody').textContent = `You cleared $${FIXED_OVERHEAD}/day in fixed overhead plus NYC permits by balancing batch size against weather/foot traffic and pricing within each neighborhood's sweet spot.`;
+    }
+  }
+
+  // --- EVENT WIRING ---
+  el('truckNameInput').addEventListener('input', (e) => {
+    state.truck.name = e.target.value;
+    updateTruckPreview();
+  });
+
+  el('randomNameBtn').addEventListener('click', () => {
+    const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+    state.truck.name = pick;
+    el('truckNameInput').value = pick;
+    updateTruckPreview();
+  });
+
+  el('startStreetsBtn').addEventListener('click', () => {
+    if (state.day === 0) {
+      state.day = 1;
+      state.forecast = FORECASTS[0];
+    }
+    enterPrepScreen();
+  });
+
+  el('backGarageBtn').addEventListener('click', () => {
+    el('startStreetsBtn').textContent = `Back to Day ${state.day} Strategy →`;
+    showScreen('screenCustomize');
+  });
+
+  el('qtySlider').addEventListener('input', refreshPrepCalc);
+  el('qtyDown').addEventListener('click', () => {
+    el('qtySlider').value = Math.max(20, Number(el('qtySlider').value) - 10);
+    refreshPrepCalc();
+  });
+  el('qtyUp').addEventListener('click', () => {
+    el('qtySlider').value = Math.min(200, Number(el('qtySlider').value) + 10);
+    refreshPrepCalc();
+  });
+
+  el('priceSlider').addEventListener('input', refreshPrepCalc);
+  el('priceDown').addEventListener('click', () => {
+    el('priceSlider').value = Math.max(5, Number(el('priceSlider').value) - 1);
+    refreshPrepCalc();
+  });
+  el('priceUp').addEventListener('click', () => {
+    el('priceSlider').value = Math.min(22, Number(el('priceSlider').value) + 1);
+    refreshPrepCalc();
+  });
+
+  el('openWindowBtn').addEventListener('click', runShiftSimulation);
+
+  el('playAgainBtn').addEventListener('click', () => {
+    initState();
+    el('startStreetsBtn').textContent = 'Hit the NYC Streets →';
+    buildCustomizer();
+    updateTopBar();
+    showScreen('screenCustomize');
+  });
+
+  window.onload = function() {
+    initState();
+    buildCustomizer();
+    updateTopBar();
+    showScreen('screenCustomize');
+  };
+})();
+</script>
+</body>
+</html>
